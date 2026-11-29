@@ -33,7 +33,6 @@ public class DataInitializer implements CommandLineRunner {
         Categoria simulacion = categoriaRepo.save(new Categoria(null, "Simulación y deportes", "sim", true));
         Categoria terror = categoriaRepo.save(new Categoria(null, "Terror", "hor", true));
 
-
         productoRepo.saveAll(List.of(
                 new Producto(null, "WFRM-01", "Warframe", 0, 100, "Shooter cooperativo gratuito en tercera persona.",
                         "/assets/images/warframe-card.jpg",
@@ -173,10 +172,7 @@ public class DataInitializer implements CommandLineRunner {
                         "Océano, Construcción, Acceso anticipado", "https://www.youtube.com/embed/6t2nDHldoSk", null, null, aventura, true)
         ));
 
-
         log.info("{} CATEGORIAS Y {} PRODUCTOS INSERTADOS", categoriaRepo.count(), productoRepo.count());
-
-
     }
 
 }
