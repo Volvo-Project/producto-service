@@ -16,7 +16,6 @@ public class Producto {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-
     //id juego . ej warframe -> WFRMMMR-01
     @Column(nullable = false, unique = true, length = 20)
     private String codigo;
@@ -33,7 +32,6 @@ public class Producto {
     @Column(length = 1000)
     private String descripcion;
 
-
     @Column(nullable = false)
     private String imagen;
 
@@ -44,6 +42,15 @@ public class Producto {
     @Column(nullable = false, length = 100)
     private String genero;
 
+    @Column(length = 100)
+    private String etiquetas;
+
+    private String trailer;
+
+    private String imagenHero;
+
+    @Column(length = 20)
+    private String posicionCard;
 
     @ManyToOne
     @JoinColumn(name = "categoria_id", nullable = false)

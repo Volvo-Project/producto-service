@@ -39,6 +39,16 @@ public class ProductoRequestDTO {
     @Size(max = 100, message = "EL GÉNERO NO PUEDE SUPERAR LOS 100 CARACTERES")
     private String genero;
 
+    @Size(max = 100, message ="LAS ETIQUETAS NO PUEDEN SUPERAR LOS 100 CARACTERES")
+    private String etiquetas;
+
+    private String trailer;
+
+    private String imagenHero;
+
+    @Size(max = 20, message = "LA POSICIÓN DE LA IMAGEN NO PUEDE SUPERAR LOS 20 CARACTERES")
+    private String posicionCard;
+
     @NotNull(message = "LA CATEGORÍA ES OBLIGATORIA")
     @Positive(message = "EL ID DE LA CATEGORÍA DEBE SER MAYOR A CERO")
     private Long categoriaId;

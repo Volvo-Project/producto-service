@@ -34,6 +34,10 @@ public class ProductoService {
                 producto.getImagen(),
                 producto.getImagenDetalle(),
                 producto.getGenero(),
+                producto.getEtiquetas(),
+                producto.getTrailer(),
+                producto.getImagenHero(),
+                producto.getPosicionCard(),
                 producto.getCategoria().getNombre(),
                 producto.getCategoria().getFiltro()
         );
@@ -70,6 +74,10 @@ public class ProductoService {
         producto.setImagen(dto.getImagen());
         producto.setImagenDetalle(dto.getImagenDetalle());
         producto.setGenero(dto.getGenero());
+        producto.setEtiquetas(dto.getEtiquetas());
+        producto.setTrailer(dto.getTrailer());
+        producto.setImagenHero(dto.getImagenHero());
+        producto.setPosicionCard(dto.getPosicionCard());
 
         producto.setCategoria(categoriaService.buscarActiva(dto.getCategoriaId()));
 

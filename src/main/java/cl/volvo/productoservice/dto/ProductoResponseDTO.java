@@ -22,6 +22,10 @@ public class ProductoResponseDTO {
     private String imagen;
     private String imagenDetalle;
     private String genero;
+    private String etiquetas;
+    private String trailer;
+    private String imagenHero;
+    private String posicionCard;
     private String categoria;
     private String filtro;
 
