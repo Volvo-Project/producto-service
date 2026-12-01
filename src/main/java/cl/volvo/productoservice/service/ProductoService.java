@@ -8,6 +8,7 @@ import java.util.List;
 import cl.volvo.productoservice.dto.ProductoRequestDTO;
 import cl.volvo.productoservice.dto.ProductoResponseDTO;
 import cl.volvo.productoservice.exception.RecursoNoEncontradoException;
+import cl.volvo.productoservice.exception.StockInsuficienteException;
 import cl.volvo.productoservice.model.Producto;
 import cl.volvo.productoservice.repository.ProductoRepository;
 import lombok.RequiredArgsConstructor;
@@ -105,5 +106,17 @@ public class ProductoService {
         log.info("PRODUCTO {} DESACTIVADO", id);
     }
 
+    public ProductoResponseDTO descontarStock(Long id, Integer cantidad) {
+        if (cantidad == null || cantidad <= 0) {
+            throw new IllegalArgumentException("LA CANTIDAD DEBE SER MAYOR A CERO");
+        }
+        Producto producto = buscarActivo(id);
+        if (producto.getStock() < cantidad) {
+            throw new StockInsuficienteException(producto.getNombre(), producto.getStock(), cantidad);
+        }
+        producto.setStock(producto.getStock() - cantidad);
+        log.info("STOCK DE {} DESCONTADO EN {}, QUEDAN {}", producto.getCodigo(), cantidad, producto.getStock());
+        return toDto(productoRepo.save(producto));
+    }
 
 }

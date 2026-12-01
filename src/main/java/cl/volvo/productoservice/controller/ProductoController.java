@@ -64,6 +64,14 @@ public class ProductoController {
 
     }
 
+    @PatchMapping("/{id}/descontar-stock")
+    @PreAuthorize("hasAnyRole('ADMIN','CLIENTE')")
+    @Operation(summary = "Descontar stock al confirmar una compra")
+    public ResponseEntity<ProductoResponseDTO> descontarStock(@PathVariable Long id, @RequestParam Integer cantidad) {
+        log.info("PATCH /api/v1/productos/{}/descontar-stock - CANTIDAD {}", id, cantidad);
+        return ResponseEntity.ok(productoService.descontarStock(id, cantidad));
+    }
+
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Desactivar un producto (borrado lógico)")

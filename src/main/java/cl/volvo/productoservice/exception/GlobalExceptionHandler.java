@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -58,6 +59,24 @@ public class GlobalExceptionHandler {
         log.warn("ACCESO DENEGADO: {}", ex.getMessage());
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("ERROR", "NO TIENES PERMISOS PARA REALIZAR ESTA ACCIÓN"));
 
+    }
+
+    @ExceptionHandler(StockInsuficienteException.class)
+    public ResponseEntity<Map<String, String>> handleSinStock(StockInsuficienteException ex) {
+        log.warn(ex.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("ERROR", ex.getMessage()));
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<Map<String, String>> handleArgumentoInvalido(IllegalArgumentException ex) {
+        log.warn(ex.getMessage());
+        return ResponseEntity.badRequest().body(Map.of("ERROR", ex.getMessage()));
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<Map<String, String>> handleFaltaParametro(MissingServletRequestParameterException ex) {
+        log.warn("FALTA EL PARÁMETRO {}", ex.getParameterName());
+        return ResponseEntity.badRequest().body(Map.of("ERROR", "FALTA EL PARÁMETRO " + ex.getParameterName().toUpperCase()));
     }
 
     @ExceptionHandler(Exception.class)
