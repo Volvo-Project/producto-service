@@ -16,6 +16,7 @@ import java.util.Optional;
 import cl.volvo.productoservice.dto.ProductoResponseDTO;
 import cl.volvo.productoservice.dto.ProductoRequestDTO;
 import cl.volvo.productoservice.exception.RecursoNoEncontradoException;
+import cl.volvo.productoservice.exception.StockInsuficienteException;
 import cl.volvo.productoservice.model.Categoria;
 import cl.volvo.productoservice.model.Producto;
 import cl.volvo.productoservice.repository.ProductoRepository;
@@ -121,5 +122,48 @@ public class ProductoServiceTest {
         ProductoResponseDTO resultado = productoService.obtenerPorId(1L);
 
         assertFalse(resultado.isEsGratis());
+    }
+
+    @Test
+    @DisplayName("DESCONTAR STOCK: RESTA LA CANTIDAD Y GUARDA EL PRODUCTO")
+    void descontarStock_ok() {
+        when(productoRepo.findByIdAndActivoTrue(1L)).thenReturn(Optional.of(warframe));
+        when(productoRepo.save(warframe)).thenReturn(warframe);
+
+        ProductoResponseDTO resultado = productoService.descontarStock(1L, 3);
+
+        assertEquals(97, resultado.getStock());
+        verify(productoRepo).save(warframe);
+    }
+
+    @Test
+    @DisplayName("DESCONTAR STOCK: SI NO ALCANZA LANZA STOCKINSUFICIENTE Y NO GUARDA")
+    void descontarStock_sinStock() {
+        when(productoRepo.findByIdAndActivoTrue(1L)).thenReturn(Optional.of(warframe));
+
+        StockInsuficienteException exception = assertThrows(StockInsuficienteException.class, () -> productoService.descontarStock(1L, 500));
+
+        assertEquals("STOCK INSUFICIENTE PARA WARFRAME: QUEDAN 100 Y SE PIDIERON 500", exception.getMessage());
+        assertEquals(100, warframe.getStock());
+        verify(productoRepo, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("DESCONTAR STOCK: CANTIDAD 0 O NEGATIVA NO BUSCA NI GUARDA NADA")
+    void descontarStock_cantidadInvalida() {
+        assertThrows(IllegalArgumentException.class, () -> productoService.descontarStock(1L, 0));
+        assertThrows(IllegalArgumentException.class, () -> productoService.descontarStock(1L, -2));
+
+        verify(productoRepo, never()).findByIdAndActivoTrue(any());
+        verify(productoRepo, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("DESCONTAR STOCK: SI EL PRODUCTO NO EXISTE LANZA RECURSONOENCONTRADO")
+    void descontarStock_noExiste() {
+        when(productoRepo.findByIdAndActivoTrue(99L)).thenReturn(Optional.empty());
+
+        assertThrows(RecursoNoEncontradoException.class, () -> productoService.descontarStock(99L, 1));
+        verify(productoRepo, never()).save(any());
     }
 }
