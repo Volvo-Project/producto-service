@@ -49,6 +49,7 @@ producto-service **no genera tokens**, solo los verifica. Los genera el **auth-s
 |---|---|
 | Ver productos y categorías (GET) | Todos, sin token |
 | Crear, editar y eliminar (POST, PUT, DELETE) | Solo `ADMIN` |
+| Descontar stock al comprar (PATCH) | `ADMIN` o `CLIENTE` |
 
 Contrato del token (tiene que ser igual en auth-service):
 
@@ -70,6 +71,7 @@ Contrato del token (tiene que ser igual en auth-service):
 | GET | `/api/v1/productos/categoria/{categoriaId}` | Lista los productos de una categoría | Público |
 | POST | `/api/v1/productos` | Crea un producto | ADMIN |
 | PUT | `/api/v1/productos/{id}` | Actualiza un producto | ADMIN |
+| PATCH | `/api/v1/productos/{id}/descontar-stock?cantidad=X` | Resta `X` al stock al confirmar una compra | ADMIN o CLIENTE |
 | DELETE | `/api/v1/productos/{id}` | Desactiva un producto (borrado lógico) | ADMIN |
 
 #### POST / PUT — cuerpo
@@ -124,6 +126,24 @@ Opcionales: `descripcion` (máx. 1000), `etiquetas` (máx. 100), `trailer`, `ima
 
 `esGratis` se calcula con `precio == 0`. `categoria` y `filtro` vienen de la categoría del producto.
 
+#### PATCH — descontar stock
+
+Lo llama **carrito-service** al confirmar una compra, reenviando el token del cliente:
+
+```
+PATCH http://localhost:8082/api/v1/productos/1/descontar-stock?cantidad=2
+Authorization: Bearer <token>
+```
+
+| Caso | Respuesta |
+|---|---|
+| Hay stock suficiente | 200 con el producto y el stock nuevo |
+| No alcanza el stock | 409 `"STOCK INSUFICIENTE PARA WARFRAME: QUEDAN 100 Y SE PIDIERON 500"` |
+| `cantidad` es 0 o negativa | 400 `"LA CANTIDAD DEBE SER MAYOR A CERO"` |
+| Falta `cantidad` | 400 `"FALTA EL PARÁMETRO CANTIDAD"` |
+| El producto no existe | 404 |
+| Sin token o con otro rol | 403 |
+
 ### Categorías — `/api/v1/categorias`
 
 | Método | Ruta | Qué hace | Rol |
@@ -157,10 +177,10 @@ Todos los errores responden con el mismo formato:
 
 | Código | Cuándo |
 |---|---|
-| 400 | Faltan campos o no cumplen las validaciones (responde un campo por error), el JSON está mal escrito o el id no es un número |
-| 403 | Sin token, token inválido o vencido, o el rol no es ADMIN |
+| 400 | Faltan campos o no cumplen las validaciones (responde un campo por error), el JSON está mal escrito, el id no es un número, o falta `cantidad` o es menor que 1 |
+| 403 | Sin token, token inválido o vencido, o el rol no tiene permiso |
 | 404 | El producto o la categoría no existe o está desactivado |
-| 409 | Ya existe un registro con esos datos (por ejemplo, un `codigo` repetido) |
+| 409 | Ya existe un registro con esos datos (por ejemplo, un `codigo` repetido) o no alcanza el stock |
 | 500 | Error inesperado del servidor |
 
 ## Pruebas
@@ -169,12 +189,12 @@ Todos los errores responden con el mismo formato:
 ./mvnw test
 ```
 
-27 pruebas, con H2 en memoria y `@WithMockUser` para simular los roles.
+35 pruebas, con H2 en memoria y `@WithMockUser` para simular los roles.
 
 | Archivo | Pruebas |
 |---|---|
-| `ProductoServiceTest` | 6 |
-| `ProductoControllerTest` | 5 |
+| `ProductoServiceTest` | 10 |
+| `ProductoControllerTest` | 9 |
 | `ProductoRepositoryTest` | 3 |
 | `CategoriaServiceTest` | 5 |
 | `CategoriaControllerTest` | 7 |
